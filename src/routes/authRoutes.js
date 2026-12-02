@@ -9,7 +9,11 @@ router.post("/login", login);
 
 router.get("/me", protect, (req, res) => {
   res.status(200).json({
-    user: req.user,
+    user: {
+      id: req.user._id,
+      fullName: req.user.fullName,
+      email: req.user.email,
+    },
   });
 });
 
