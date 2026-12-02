@@ -90,11 +90,33 @@ export const getTask = async (req, res) => {
 // Update a task
 export const updateTask = async (req, res) => {
   try {
-    const { text } = req.body;
+    const { text, completed } = req.body;
 
-    if (!text || !text.trim()) {
+    const updates = {};
+
+    if (text !== undefined) {
+      if (typeof text !== "string" || !text.trim()) {
+        return res.status(400).json({
+          message: "Task text is required",
+        });
+      }
+
+      updates.text = text.trim();
+    }
+
+    if (completed !== undefined) {
+      if (typeof completed !== "boolean") {
+        return res.status(400).json({
+          message: "Completed must be true or false",
+        });
+      }
+
+      updates.completed = completed;
+    }
+
+    if (Object.keys(updates).length === 0) {
       return res.status(400).json({
-        message: "Task text is required",
+        message: "No valid fields provided",
       });
     }
 
@@ -104,8 +126,13 @@ export const updateTask = async (req, res) => {
         project: req.params.projectId,
         user: req.user._id,
       },
-      { text: text.trim() },
-      { new: true, runValidators: true },
+      {
+        $set: updates,
+      },
+      {
+        new: true,
+        runValidators: true,
+      },
     );
 
     if (!task) {
@@ -119,7 +146,11 @@ export const updateTask = async (req, res) => {
       task,
     });
   } catch (error) {
-    res.status(500).json({ message: "Server error" });
+    console.error("UPDATE TASK ERROR:", error);
+
+    res.status(500).json({
+      message: "Server error",
+    });
   }
 };
 
