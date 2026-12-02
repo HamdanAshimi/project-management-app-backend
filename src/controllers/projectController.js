@@ -1,4 +1,5 @@
 import Project from "../models/Project.js";
+import Task from "../models/Task.js";
 
 export async function createProject(req, res) {
   try {
@@ -120,8 +121,14 @@ export async function deleteProject(req, res) {
       });
     }
 
+    // Delete all tasks belonging to this project
+    await Task.deleteMany({
+      project: project._id,
+      user: req.user._id,
+    });
+
     res.status(200).json({
-      message: "Project deleted successfully",
+      message: "Project and its tasks deleted successfully",
     });
   } catch (error) {
     console.error("DELETE PROJECT ERROR:", error);
