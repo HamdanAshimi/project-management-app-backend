@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Project from "../models/Project.js";
 import Task from "../models/Task.js";
 
@@ -141,7 +142,7 @@ export async function deleteProject(req, res) {
 
 export async function getOverview(req, res) {
   try {
-    const userId = req.user._id;
+    const userId = new mongoose.Types.ObjectId(req.user._id);
 
     // Get all projects belonging to the logged-in user
     const projects = await Project.find({
