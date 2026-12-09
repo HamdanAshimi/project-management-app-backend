@@ -1,5 +1,10 @@
 import express from "express";
-import { signup, login } from "../controllers/authController.js";
+import {
+  signup,
+  login,
+  deactivateAccount,
+  deleteAccount,
+} from "../controllers/authController.js";
 import { protect } from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -16,5 +21,8 @@ router.get("/me", protect, (req, res) => {
     },
   });
 });
+
+router.patch("/deactivate", protect, deactivateAccount);
+router.delete("/delete-account", protect, deleteAccount);
 
 export default router;

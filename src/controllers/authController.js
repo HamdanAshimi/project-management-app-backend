@@ -72,6 +72,11 @@ export async function login(req, res) {
       });
     }
 
+    if (user.isDeactivated) {
+      user.isDeactivated = false;
+      await user.save();
+    }
+
     const passwordIsCorrect = await bcrypt.compare(password, user.password);
 
     if (!passwordIsCorrect) {
@@ -96,6 +101,94 @@ export async function login(req, res) {
 
     res.status(500).json({
       message: "Server error",
+    });
+  }
+}
+
+// Deactivate account
+export async function deactivateAccount(req, res) {
+  try {
+    const { password } = req.body;
+
+    if (!password) {
+      return res.status(400).json({
+        message: "Please provide your password",
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const passwordIsCorrect = await bcrypt.compare(password, user.password);
+
+    if (!passwordIsCorrect) {
+      return res.status(401).json({
+        message: "Incorrect password",
+      });
+    }
+
+    user.isDeactivated = true;
+    await user.save();
+
+    return res.status(200).json({
+      message: "Account deactivated successfully",
+    });
+  } catch (error) {
+    console.error("DEACTIVATE ACCOUNT ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to deactivate account",
+    });
+  }
+}
+
+// Permanently delete account
+export async function deleteAccount(req, res) {
+  try {
+    const { password, confirmation } = req.body;
+
+    if (!password || confirmation !== "DELETE") {
+      return res.status(400).json({
+        message: 'Password and confirmation text "DELETE" are required',
+      });
+    }
+
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    const passwordIsCorrect = await bcrypt.compare(password, user.password);
+
+    if (!passwordIsCorrect) {
+      return res.status(401).json({
+        message: "Incorrect password",
+      });
+    }
+
+    // Delete associated tasks and projects
+    await Task.deleteMany({ user: user._id });
+    await Project.deleteMany({ user: user._id });
+
+    // Delete user account
+    await User.findByIdAndDelete(user._id);
+
+    return res.status(200).json({
+      message: "Account permanently deleted",
+    });
+  } catch (error) {
+    console.error("DELETE ACCOUNT ERROR:", error);
+
+    return res.status(500).json({
+      message: "Failed to delete account",
     });
   }
 }

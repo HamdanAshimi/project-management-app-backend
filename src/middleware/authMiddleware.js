@@ -23,6 +23,12 @@ export async function protect(req, res, next) {
       });
     }
 
+    if (user.isDeactivated) {
+      return res.status(403).json({
+        message: "Your account is deactivated. Please log in to reactivate it.",
+      });
+    }
+
     req.user = user;
 
     next();
