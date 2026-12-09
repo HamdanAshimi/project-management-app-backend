@@ -1,6 +1,8 @@
 import bcrypt from "bcrypt";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
+import Project from "../models/Project.js";
+import Task from "../models/Task.js";
 
 function generateToken(userId) {
   return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: "7d" });
@@ -72,17 +74,17 @@ export async function login(req, res) {
       });
     }
 
-    if (user.isDeactivated) {
-      user.isDeactivated = false;
-      await user.save();
-    }
-
     const passwordIsCorrect = await bcrypt.compare(password, user.password);
 
     if (!passwordIsCorrect) {
       return res.status(401).json({
         message: "Invalid email or password",
       });
+    }
+
+    if (user.isDeactivated) {
+      user.isDeactivated = false;
+      await user.save();
     }
 
     const token = generateToken(user._id);
