@@ -8,7 +8,7 @@
     "dev": "nodemon src/server.js"
   },
   "keywords": [],
-  "author": "Hamdan",
+  "author": "Hamdan Ashimi",
   "license": "ISC",
   "description": "Backend API for Project Management App",
   "dependencies": {
